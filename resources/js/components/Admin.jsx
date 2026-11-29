@@ -1,5 +1,5 @@
 import Zone from "./Zone.jsx";
-import {useEffect, useImperativeHandle, useMemo, useRef, useState} from "react";
+import {useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState} from "react";
 import {GridStack, useGridStack} from "gridstack/dist/react";
 import AddWidgetButton from "./AddWidgetButton.jsx";
 import 'gridstack/dist/gridstack.min.css';
@@ -10,6 +10,7 @@ import { GridStack as GridStackCore } from "gridstack";
 import AdminMessages from "./AdminMessages.jsx";
 import AdminForm from "./AdminForm.jsx";
 import VideoWidget from "./VideoWidget.jsx";
+import ZonePanel from "./ZonePanel.jsx";
 //TODO: config ze souboru uz me to stve
 //TODO: Oznamit uložení uživateli
 //TODO: Ošetření
@@ -18,10 +19,11 @@ import VideoWidget from "./VideoWidget.jsx";
 //TODO: Omezit uzivateli at se mu to vejde do viewportu nebo nejak to pohlidat proste
 const config = {Zone: Zone, ClockWidget: ClockWidget, TextWidget: TextWidget}; //je to vedle aby se pokaždné nevytvářel znova objekt
 function GridBridge({ addWidgetRef }) {
-    const { addWidget } = useGridStack();
+    const { addWidget, grid } = useGridStack();
     useImperativeHandle(addWidgetRef, () => ({
-        addWidget
-    }), [addWidget]);
+        addWidget,
+        grid
+    }), [addWidget, grid]);
     return null;
 }
 export default function Admin() {
@@ -31,6 +33,7 @@ export default function Admin() {
     const layoutRef = useRef(undefined);
     const [editingMessage, setEditingMessage] = useState(null);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [selectedZoneId, setSelectedZoneId] = useState(null);
 
     useEffect(() => {
         const fetchUrl = `/api/layouts/1`
@@ -48,12 +51,22 @@ export default function Admin() {
                 }
                 console.log("layout je fetchnuty");
                 //když je už mame stejny layout jako ten co je fetchnuty tak nererenderujeme
-                layoutRef.current = structuredClone(data.grid_json); //INFO: structuredClone
-                setLayout(data.grid_json);
-                GridStackCore.setupDragIn(".new-widget", {
-                    appendTo: "body",
-                    helper: "clone"
-                });
+                //Structured clone aby se nemohlo stat, že by se změnil original a stal se rerender
+                layoutRef.current = structuredClone(data.grid_json);
+                //Přidá handlery pro editaci, aby se neukladalo v DB bo je to tam zbytečne na playeru mit
+                const layoutWithHandlers = {
+                    ...data.grid_json,
+                    children: data.grid_json.children.map(child => ({
+                        ...child,
+                        id: String(child.id),
+                        props: {
+                            ...child.props,
+                            zoneId: String(child.id),
+                            onSelect: (id) => setSelectedZoneId(id)
+                        }
+                    }))
+                };
+                setLayout(layoutWithHandlers);
             } catch (error) {
                 console.log("Layout fetch Error: " + error.message);
                 setError(error);
@@ -62,16 +75,19 @@ export default function Admin() {
         fetchLayout();
     }, []);
 
+    //mimo ten prvni useeffect bo v tu chvili je layout null
+    const hasLayoutLoaded = Boolean(layout); //boolean aby to nebylo pri kazde zmene v layoutu
     useEffect(() => {
-        if (!layout) return;
-
+        if (!hasLayoutLoaded) return;
+        //nemusime volat gridstack init, bo se použiva ta gridstack komponenta
         GridStackCore.setupDragIn(".new-widget", {
             appendTo: "body",
             helper: "clone"
         });
-    }, [layout]);
+    }, [hasLayoutLoaded]);
 
-    // Spojení čistých dat z DB s chováním editoru pouze pro render Adminu
+    //aby se nevytvařel novy obejkt pořad při rerenderu a nemvytvařel se Grid odznova když by se změnilo ten options
+    //ok nove zjisteni gridstack ma ochranu proti tomuhle takze celkem useless
     const gridOptions = useMemo(() => {
         if (!layout) return null;
         return {
@@ -81,11 +97,10 @@ export default function Admin() {
         };
     }, [layout]);
 
-    const handleChange = (e, items) => {
+    const handleChange = useCallback((e, items) => {
         if (!items || !layoutRef.current) return;
 
         console.log("items changed", items);
-        //console.log("JOSN", JSON.stringify(items)); //WARN: triggers cyclic object value
         console.log(layoutRef.current);
 
         items.forEach(item => {
@@ -98,35 +113,27 @@ export default function Admin() {
         });
         console.log("ů layoutref",layoutRef.current);
 
-        /*
-        const mapItems = items.map( item => ({
-                id: item.id,
-                x: item.x,
-                y: item.y,
-                w: item.w,
-                h: item.h,
-        }));
-        console.log(JSON.stringify(mapItems));
-        */
-    }
+    }, []);
 
-    const handleRemoved = (e, items) => {
+    const handleRemoved = useCallback((e, items) => {
         const removedIds = items.map(item => String(item.id));
         layoutRef.current.children = layoutRef.current.children.filter(
             child => !removedIds.includes(String(child.id))
         );
-    };
+        setSelectedZoneId(prev => prev && removedIds.includes(String(prev)) ? null : prev);
+    }, []);
 
-    const handleDropped = (e, previousWidget, newWidget) => {
+    const handleDropped = useCallback((e, previousWidget, newWidget) => {
         const componentName = newWidget.el?.getAttribute("data-component") || "Zone";
 
-        // Odstraní surový DOM element vložený prohlížečem
-        if (newWidget.el) {
-            addWidgetRef.current?.grid?.removeWidget(newWidget.el);
+        // gridstack vytvari html element ktery my nechcem, my chceme nas zone
+        if (newWidget.el && addWidgetRef.current?.grid) {
+            addWidgetRef.current.grid.removeWidget(newWidget.el, true);
         }
 
+        const newId = String(Date.now());
         const createdWidget = {
-            id: `${Date.now()}`,
+            id: newId,
             x: newWidget.x,
             y: newWidget.y,
             w: newWidget.w,
@@ -138,11 +145,26 @@ export default function Admin() {
         };
 
         layoutRef.current.children.push(createdWidget);
-        addWidgetRef.current?.addWidget({ ...createdWidget });
+        //addWidgetRef.current?.addWidget({ ...createdWidget });
+        addWidgetRef.current?.addWidget({
+            ...createdWidget,
+            props: {
+                items: [],
+                zoneId: newId,
+                onSelect: (id) => setSelectedZoneId(id)
+            }
+        });
+    },[]);
+
+    const handleItemsChange = (zoneId, items) => {
+        const grid = addWidgetRef.current?.grid;
+        const node = grid?.engine.nodes.find(n => String(n.id) === String(zoneId));
+        if (!node) return;
+        grid.update(node.el, { props: { ...node.props, items } });
     };
     const handleSave = async () => {
         try {
-            //setSaving(true);
+            //konretní komponenta
             const payload = {
                 column: layoutRef.current.column,
                 cellHeight: layoutRef.current.cellHeight,
@@ -152,7 +174,7 @@ export default function Admin() {
                     ...(props ? { props } : {})
                 }))
             }
-            const response = await fetch("api/layouts/1",{
+            const response = await fetch("/api/layouts/1",{
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -161,7 +183,6 @@ export default function Admin() {
                 body: JSON.stringify({grid_json: payload})
             });
             if(response.ok){
-                //setSaving(false);
                 console.log("Layout is saved successfully (i think)");//TODO: replace with message or alert of some sorts
             }
             if (!response.ok) {
@@ -171,7 +192,6 @@ export default function Admin() {
         } catch (error) {
             console.log(error.message);
             setError(error);
-            //setSaving(false);
         }
     }
 
@@ -188,7 +208,6 @@ export default function Admin() {
         return <div><strong>Louding</strong></div>;
     }
     console.log("layout loaded");
-    //TODO: replace save button with a component
     //<button onClick={handleRemoveWidget}>Remove widget</button>
     return (
         <>
@@ -204,6 +223,8 @@ export default function Admin() {
             <GridStack options={gridOptions} components={config} onChange={handleChange} onRemoved={handleRemoved} onDropped={handleDropped}>
                 <GridBridge addWidgetRef={addWidgetRef}/>
             </GridStack>
+
+            <ZonePanel selectedZoneId={selectedZoneId} layoutRef={layoutRef} onItemsChange={handleItemsChange} />
         </>
     )
 }
