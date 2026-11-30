@@ -17,6 +17,7 @@ class BakalariAdapter extends SourceAdapter
 
     public function fetch(): array
     {
+        //TODO: prepsat bez carbonu asi abychom nebyli dependent na tom, protoze to asi neni uplne potreba nejake zazraky s tim nedelam
         $date = Carbon::today()->format("Ymd");
 
         $url = "https://znamky.spseiostrava.cz/if/2/substitutions/public/$date";
