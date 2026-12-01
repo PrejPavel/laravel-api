@@ -1,6 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import { widgets } from "../widgets.js";
+import {DraggableList} from "./ReorderingList.jsx";
 
 //TODO: pokud je více jak 60 sekund přepočítat na minuty atd
 
@@ -47,10 +48,11 @@ export default function ZonePanel({ selectedZoneId, layoutRef, onItemsChange }) 
             props: newProps
         };
 
+        //pridame item za existujici
         const updatedItems = [...items, newItem];
         setItems(updatedItems);
 
-        // Zápis na stejné místo v layoutRef, odkud čte handleSave
+        // najde spravnou zonu podle selectedZoneId
         const zone = layoutRef.current.children.find(
             (child) => String(child.id) === String(selectedZoneId)
         );
@@ -62,6 +64,26 @@ export default function ZonePanel({ selectedZoneId, layoutRef, onItemsChange }) 
         setTextValue("");
     };
 
+
+    const handleReorder = (newOrder) => {
+        setItems(newOrder);  //so react would rerender
+        onItemsChange(selectedZoneId, newOrder);  //updating the grid in admin
+    }
+
+    const handleDelete = (idToDel) => {
+        //podtrzitko je kvuli tomu ze ignorujeme ten parametr,p proste to nechceme tak to tam nedam
+        const updatedItems = items.filter((_,idx) => idx !== idToDel)
+        setItems(updatedItems);
+
+        const zone = layoutRef.current.children.find((child) => String(child.id) === String(selectedZoneId));
+        if (zone) {
+            if (!zone.props) zone.props = {};
+            zone.props.items = updatedItems;
+        }
+
+        onItemsChange(selectedZoneId, updatedItems);
+    };
+
     return (
         <div style={{ width: "300px", padding: "16px", border: "1px solid #ccc" }}>
             <h3>Vybraná zóna: {selectedZoneId}</h3>
@@ -69,14 +91,20 @@ export default function ZonePanel({ selectedZoneId, layoutRef, onItemsChange }) 
             {items.length === 0 ? (
                 <p>Zatím žádné položky</p>
             ) : (
-                <ul>
-                    {items.map((item, idx) => (
-                        <li key={idx}>
+                <DraggableList
+                    items={items}
+                    onReorder={handleReorder}
+                    renderItem={(item, idx) => (
+                        <>
                             <strong>{widgets[item.widget]?.label || item.widget}</strong> ({item.seconds} s)
                             {item.props?.text ? ` – "${item.props.text}"` : ""}
-                        </li>
-                    ))}
-                </ul>
+                            <button type="button" onClick={() => handleDelete(idx)}>
+                                DELETE
+                            </button>
+                        </>
+                    )}
+                />
+
             )}
 
             <hr />
