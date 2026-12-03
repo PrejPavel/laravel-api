@@ -22,7 +22,6 @@ export default function AdminForm({editingMessage, onSuccess, onCancel}) {
 
     const [error, setError] = useState({});
     const [submitting, setSubmitting] = useState(false);
-    //const [form, setForm] = useState(initialForm);
     const [screens, setScreens] = useState([]);
 
     const [form, setForm] = useState(() => {
