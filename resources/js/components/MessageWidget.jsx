@@ -8,7 +8,7 @@ export default function MessageWidget({token}) {
     useEffect(() => {
         const fetchMessage = async () => {
             try {
-                const response = await fetch(`/api/player/${token}/messages`, {
+                const response = await fetch(`/ api/player/${token}/messages`, {
                    method: "GET",
                    headers: {
                        "Content-Type": "application/json",
@@ -43,7 +43,13 @@ export default function MessageWidget({token}) {
     if (messageToDisplay.priority === 0) {
         style = {
             ...style,
-            color: "#648279"
+            color: "#648279",
+            position: "fixed",  //musí  mít postiion jineak nebude fungovat zindex
+            zIndex: 999,
+            width: "100vw",
+            height: "100vh",
+            top: 0,left: 0, right: 0, bottom: 0,
+            display: "flex", justifyContent: "center", alignItems: "center"
         }
     }
 
