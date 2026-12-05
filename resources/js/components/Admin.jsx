@@ -156,12 +156,20 @@ export default function Admin() {
         });
     },[]);
 
+
     const handleItemsChange = (zoneId, items) => {
         const grid = addWidgetRef.current?.grid;
         const node = grid?.engine.nodes.find(n => String(n.id) === String(zoneId));
         if (!node) return;
+        node.props = {...node.props, items};
+        if (layoutRef.current?.children) {
+            layoutRef.current.children = layoutRef.current.children.map((child) =>
+                String(child.id) === String(zoneId)
+                    ? { ...child, props: { ...child.props, items } }
+                    : child
+            );
         grid.update(node.el, { props: { ...node.props, items } });
-    };
+        }}
     const handleSave = async () => {
         try {
             //konretní komponenta
