@@ -10,7 +10,8 @@
         "laravel/tinker": "^3.0",
         "symfony/dom-crawler": "^7.4",
         "ext-curl": "*",
-        "ext-simplexml": "*"
+        "ext-simplexml": "*",
+        "ext-libxml": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

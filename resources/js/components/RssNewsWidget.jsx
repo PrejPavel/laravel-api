@@ -1,15 +1,19 @@
 import {useEffect, useState} from "react";
 
 //TODO: think about the limit in the adapter
-//TODO: the /n are not being respected
-//TODO: deal with whatever {phocagallery view=category|categoryid=287|limitstart=0|limitcount=0} is
 export default function RssNewsWidget() {
     const [items, setItems] = useState(null);
     const [error,setError] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    //TODO: item má props a props jsou uložené v layoutu, jak udělat střídání těch novinek
+    //items zůstane null, když je odpověď ok, ale není to pole, a items.map spadne. Co by tam mělo být výchozí?
+    // Když fetch selže po úspěšném načtení, uživatel dostane chybu místo posledních dat. setError(null) na začátku fetche to navíc na chvíli maže. Pravidlo z Playeru: chyba se ukáže jen tehdy, když data ještě nejsou.
+    // Při !response.ok se nic neděje, takže se nikdy nenastaví error, a widget ukáže prázdno.
+
     useEffect(() => {
         const fetchNews = async () => {
+            setError(null);
             try {
                 const response = await fetch("/api/sources/news", {
                     method: 'GET',
@@ -17,14 +21,16 @@ export default function RssNewsWidget() {
                         'Accept': 'application/json',
                     }
                 });
-                const data = await response.json();
-                if (data.success) {
-                    if (Array.isArray(data.data)) {
-                        setItems(data.data);
-                    }
-                } else {
-                    if (Array.isArray(data)) {
-                        setItems(data);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        if (Array.isArray(data.data)) {
+                            setItems(data.data);
+                        }
+                    } else {
+                        if (Array.isArray(data)) {
+                            setItems(data);
+                        }
                     }
                 }
             } catch (error) {
@@ -37,7 +43,7 @@ export default function RssNewsWidget() {
         fetchNews();
         const interval = setInterval(() => {
             fetchNews();
-        }, 5 * 60 * 10000) //50 minut
+        }, 1000 * 60 * 15);
         return () => clearInterval(interval);
     }, []);
     console.log(items);
@@ -47,16 +53,15 @@ export default function RssNewsWidget() {
     }
 
     if (error) {
-        return ( <div>ERROR: {error}</div> );
+        return ( <div>ERROR: {error.message}</div> );
     }
 
     return (
         <>
-            <div>items se loglo alespon by melo bo neni error a loading je hotovy</div>
             {items.map((item, index) => (
                 <div key={index}>
                     <h3>{item.title}</h3>
-                    <div dangerouslySetInnerHTML={{__html: item.description}}/>
+                    <div style={{whiteSpace: "pre-line"}}>{item.description}</div>
                 </div>
             ))}
         </>
