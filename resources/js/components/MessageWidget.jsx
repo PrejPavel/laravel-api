@@ -1,29 +1,13 @@
 import {useEffect, useState} from "react";
+import useFetchInterval from "@/components/useFetchInterval.js";
 
 //TODO: periodically fetch messages i guess
 export default function MessageWidget({token}) {
-    const [messages, setMessage] = useState([]);
-    //const [messageToDisplay, setMessageToDisplay] = useState(null);
 
-    useEffect(() => {
-        const fetchMessage = async () => {
-            try {
-                const response = await fetch(`/ api/player/${token}/messages`, {
-                   method: "GET",
-                   headers: {
-                       "Content-Type": "application/json",
-                       Accept: "application/json",
-                   }
-                });
-                const data = await response.json();
-                console.log(data);
-                setMessage(data);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-        fetchMessage();
-    }, [token]);
+
+    //If the token doesnt exist it will fail, it would before with just the url as the parameter
+    const url = token ? `/api/player/${token}/messages` : null;
+    const {messages, loading, error} = useFetchInterval(url, 15*1000*60 );
 
     let messageToDisplay = null;
     if (messages && messages.length > 0) {
