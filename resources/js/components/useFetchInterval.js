@@ -3,14 +3,13 @@ import {useEffect, useState} from "react";
 const useFetchInterval = (url, time ) => {
     const [data,setData] = useState(null);
     const [error, setError] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    if (!url) {
-        setLoading(false);
-        return;
-    }
+    const [loading, setLoading] = useState(Boolean(url));
 
     useEffect(() => {
+        if (!url) {
+            setLoading(false);
+            return;
+        }
 
         //Something so that we wont create memory leaks if we were to cancel
         const controller = new AbortController();
@@ -26,6 +25,7 @@ const useFetchInterval = (url, time ) => {
                     signal: controller.signal
                 });
                 if (!response.ok) {
+                    setData([]);
                     throw new Error(`HTTP Error: ${response.status}`);
                 }
                 const data = await response.json();
@@ -40,10 +40,12 @@ const useFetchInterval = (url, time ) => {
             } catch (err) {
                 if (err.name !== 'AbortError') {
                     console.error(err);
-                    setError(err);
+                    setError(err.message);
                 }
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         }
         fetchData();

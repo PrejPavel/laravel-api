@@ -32,7 +32,7 @@ export default function LunchWidget({fetchUrl, numberOfDays}) {
         )
     }
 
-    const lunches = data.slice(0, numberOfDays).map((lunch, lIndex) => (
+    const lunches = data?.slice(0, numberOfDays).map((lunch, lIndex) => (
         <div key={lIndex}>
             <h3>{lunch.day}</h3>
             <ul>

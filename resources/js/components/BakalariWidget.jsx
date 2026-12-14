@@ -24,7 +24,7 @@ export default function BakalariWidget() {
     return (
         <>
             <h1>Bakalari Widget</h1>
-            <p>{data.AbsentTeachers[0].Entity.Abbrev}</p>
+            <p>{data?.AbsentTeachers?.[0]?.Entity?.Abbrev || "nevim"}</p>
         </>
     )
 }
