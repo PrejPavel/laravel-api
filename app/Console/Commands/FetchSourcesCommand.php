@@ -6,7 +6,7 @@ use App\Models\Source;
 use App\Sources\SourceAdapter;
 use Illuminate\Console\Command;
 use Throwable;
-
+//TODO: Udelat aby ten prikaz mohl updatnout jenom jeden ze srouces a ne vsechny najednou
 class FetchSourcesCommand extends Command
 {
     /**

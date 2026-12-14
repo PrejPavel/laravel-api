@@ -1,34 +1,30 @@
 import {useEffect, useState} from "react";
+import useFetchInterval from "@/components/useFetchInterval.js";
 
 //TODO: map
 export default function BakalariWidget() {
-    const [data, setData] = useState(null);
 
-    const [test, setTest] = useState(null);
+    //12 hours 60*1000*60*12
+    const {data, loading, error } = useFetchInterval("/api/sources/bakalari", 1000*60*10);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await fetch("/api/sources/bakalari");
-                const fetchedData = await response.json();
-                if (fetchedData) {
-                    setData(fetchedData);
-                    console.log(fetchedData);
-                    const testteach = fetchedData.data.AbsentTeachers[0].Entity.Abbrev;
-                    setTest(testteach);
-                    console.log(test);
-                }
-            } catch (error) {
-                console.error(error);
-            }
-        }
-        fetchData();
-    },[]);
+    if (loading) {
+        return (
+            <div>Loading</div>
+        )
+    }
+    if (error) {
+        return (
+            <div className="LunchWidget">
+                <h1>ERROR: {error}</h1>
+            </div>
+        )
+    }
 
+    console.log("datalog:", data);
     return (
         <>
             <h1>Bakalari Widget</h1>
-            <p>{test}</p>
+            <p>{data?.AbsentTeachers?.[0]?.Entity?.Abbrev || "nevim"}</p>
         </>
     )
 }
