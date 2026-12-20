@@ -1,16 +1,12 @@
 import {useEffect, useState} from "react";
 
+//TODO: add default parameter for time or make it so its not used if not supplied
 const useFetchInterval = (url, time ) => {
     const [data,setData] = useState(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(Boolean(url));
 
     useEffect(() => {
-        if (!url) {
-            setLoading(false);
-            return;
-        }
-
         //Something so that we wont create memory leaks if we were to cancel
         const controller = new AbortController();
 
@@ -25,14 +21,14 @@ const useFetchInterval = (url, time ) => {
                     signal: controller.signal
                 });
                 if (!response.ok) {
-                    setData([]);
                     throw new Error(`HTTP Error: ${response.status}`);
                 }
                 const data = await response.json();
                 if (data && data.success !== undefined) {
-                    if (data.success && data.data) {
-                        setData(data.data);
+                    if (!data.success) {
+                        throw new Error(data.error || "Chyba zdroje dat");
                     }
+                    setData(data.data ?? []);
                 } else if (data) {
                     setData(data);
                 }
