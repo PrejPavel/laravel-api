@@ -20,11 +20,24 @@ export default function BakalariWidget() {
         )
     }
 
+    //<p>{data?.AbsentTeachers?.[0]?.Entity?.Abbrev || "nevim"}</p>
     console.log("datalog:", data);
     return (
         <>
             <h1>Bakalari Widget</h1>
-            <p>{data?.AbsentTeachers?.[0]?.Entity?.Abbrev || "nevim"}</p>
+            <div><strong>Absent Teachers</strong></div>
+            <div>{data?.AbsentTeachers.map((teach, index) => (
+                <div key={index}>
+                    <div>{teach.Entity.Name || "pomocTeach"}</div>
+                </div>
+            ))}</div>
+            <div><strong>Absent Classes</strong></div>
+            <div>{data?.AbsentClasses.map((classs, index) => (
+                <div key={index}>
+                    <div>{classs.Entity.Name || "pomocClass"}</div>
+                </div>
+            ))}</div>
+
         </>
     )
 }

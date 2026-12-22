@@ -116,77 +116,77 @@ export default function ZonePanel({ selectedZoneId, layoutRef, onItemsChange }) 
     //TODO: proc davam typ button jsem zapomenl
     //todo: muzeme autogenerovat inputy ????????????????????????????????????????
 
-    return (
-        <div style={{ width: "300px", padding: "16px", border: "1px solid #ccc" }}>
-            <h3>Vybraná zóna: {selectedZoneId}</h3>
+        return (
+            <div style={{ width: "300px", padding: "16px", border: "1px solid #ccc" }}>
+                <h3>Vybraná zóna: {selectedZoneId}</h3>
 
-            {items.length === 0 ? (
-                <p>Zatím žádné položky</p>
-            ) : (
-                <DraggableList
-                    items={items}
-                    onReorder={handleReorder}
-                    renderItem={(item, idx) => (
-                        <>
-                            <strong>{widgets[item.widget]?.label || item.widget}</strong> ({item.seconds} s)
-                            {item.props?.text ? ` – "${item.props.text}"` : ""}
-                            <button type="button" onClick={() => handleDelete(idx)}>
-                                DELETE
-                            </button>
-                            <button type="button" onClick={() => handleEdit(idx)}>
-                                EDIT
-                            </button>
-                        </>
-                    )}
-                />
-
-            )}
-
-            <hr />
-
-            <form onSubmit={handleAdd} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <label>
-                    Modul:
-                    <select
-                        value={widgetKey}
-                        onChange={(e) => {
-                            const nextKey = e.target.value;
-                            setWidgetKey(nextKey);
-                            setSeconds(widgets[nextKey]?.defaultSeconds || 5);
-                        }}
-                    >
-                        {Object.entries(widgets).map(([key, cfg]) => (
-                            <option key={key} value={key}>
-                                {cfg.label}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-
-                <label>
-                    Sekundy:
-                    <input
-                        type="number"
-                        min={1}
-                        value={seconds}
-                        onChange={(e) => setSeconds(Number(e.target.value))}
+                {items.length === 0 ? (
+                    <p>Zatím žádné položky</p>
+                ) : (
+                    <DraggableList
+                        items={items}
+                        onReorder={handleReorder}
+                        renderItem={(item, idx) => (
+                            <>
+                                <strong>{widgets[item.widget]?.label || item.widget}</strong> ({item.seconds} s)
+                                {item.props?.text ? ` – "${item.props.text}"` : ""}
+                                <button type="button" onClick={() => handleDelete(idx)}>
+                                    DELETE
+                                </button>
+                                <button type="button" onClick={() => handleEdit(idx)}>
+                                    EDIT
+                                </button>
+                            </>
+                        )}
                     />
-                </label>
 
-                {widgetKey === "text" && (
-                    <label>
-                        Text:
-                        <input
-                            type="text"
-                            value={textValue}
-                            onChange={(e) => setTextValue(e.target.value)}
-                            placeholder="Zadej text..."
-                        />
-                    </label>
                 )}
 
-                <button type="submit">{editing !== null ? "Edituj item" : "Pridej item"}</button>
-            </form>
-        </div>
-    );
-}
+                <hr />
+
+                <form onSubmit={handleAdd} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    <label>
+                        Modul:
+                        <select
+                            value={widgetKey}
+                            onChange={(e) => {
+                                const nextKey = e.target.value;
+                                setWidgetKey(nextKey);
+                                setSeconds(widgets[nextKey]?.defaultSeconds || 5);
+                            }}
+                        >
+                            {Object.entries(widgets).map(([key, cfg]) => (
+                                <option key={key} value={key}>
+                                    {cfg.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        Sekundy:
+                        <input
+                            type="number"
+                            min={1}
+                            value={seconds}
+                            onChange={(e) => setSeconds(Number(e.target.value))}
+                        />
+                    </label>
+
+                    {widgetKey === "text" && (
+                        <label>
+                            Text:
+                            <input
+                                type="text"
+                                value={textValue}
+                                onChange={(e) => setTextValue(e.target.value)}
+                                placeholder="Zadej text..."
+                            />
+                        </label>
+                    )}
+
+                    <button type="submit">{editing !== null ? "Edituj item" : "Pridej item"}</button>
+                </form>
+            </div>
+        );
+    }
