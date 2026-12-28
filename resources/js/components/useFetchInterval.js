@@ -47,7 +47,7 @@ const useFetchInterval = (url, time ) => {
         fetchData();
         const interval = setInterval(() => {
             fetchData();
-        }, time) //5*60 * 1000
+        }, time || 5*60*1000) //5*60 * 1000
         return () => {
             clearInterval(interval);
             controller.abort();
