@@ -5,48 +5,69 @@ import VideoWidget from "@/components/VideoWidget.jsx";
 import BakalariWidget from "@/components/BakalariWidget.jsx";
 import RssNewsWidget from "@/components/RssNewsWidget.jsx";
 
+/*
+ * fields: klíč = název propu, který dostane komponenta
+ *   type:     "text" | "number" | "checkbox" | "select"
+ *   label:    popisek ve formuláři
+ *   default:  výchozí hodnota
+ *   editable: false  -> ve formuláři se nezobrazí, vždy se použije default
+ *   disabled: true   -> zobrazí se zašedlé, uložená hodnota zůstane
+ *   required, placeholder, min, max -> předají se inputu
+ *   options:  [{ value: "a", label: "A" }] (jen pro select, hodnoty jsou texty)
+ *
+ * disabled: true na celém widgetu -> nejde přidat nový, existující fungují dál
+ */
 export const widgets = {
     clock: {
         label: "Hodiny",
         component: ClockWidget,
         defaultSeconds: 5,
-        defaultProps: {}
+        fields: {}
     },
     lunch: {
         label: "Jídelníček",
         component: LunchWidget,
         defaultSeconds: 10,
-        defaultProps: {
-            fetchUrl: "/api/sources/icanteen"
+        fields: {
+            fetchUrl: { type: "text", label: "URL zdroje", default: "/api/sources/icanteen", editable: false },
+            numberOfDays: { type: "number", label: "Počet dní", default: 5, min: 1, max: 14, required: true },
         }
     },
     text: {
         label: "Textová zpráva",
         component: TextWidget,
         defaultSeconds: 6,
-        defaultProps: {
-            text: ""
+        fields: {
+            text: { type: "text", label: "Text", default: "", placeholder: "Zadej text...", required: true }
         }
     },
     video: {
         label: "Video",
         component: VideoWidget,
         defaultSeconds: 15,
-        defaultProps: {
-            url: ""
+        fields: {
+            fileName: { type: "text", label: "Název souboru", default: "", placeholder: "video.mp4", required: true }
         }
     },
     bakalari: {
-        label: "Bakalari",
+        label: "Bakaláři",
         component: BakalariWidget,
         defaultSeconds: 15,
-        defaultProps: {}
+        fields: {}
     },
     news: {
-        label: "News",
+        label: "Aktuality",
         component: RssNewsWidget,
         defaultSeconds: 15,
-        defaultProps: {}
+        fields: {}
     }
-
 };
+
+const commonFields = {
+    className: { type: "text", label: "CSS třída", default: "" },
+    css: { type: "textarea", label: "Vlastní CSS", default: "" }
+};
+Object.values(widgets).forEach((w) => {
+    w.fields = { ...w.fields, ...commonFields };
+});
+

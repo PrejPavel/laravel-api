@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import { widgets } from "../widgets.js";
-import { useEffect, useState } from "react";
+import {useEffect, useId, useState} from "react";
 
 export default function Zone({ items = [], zoneId, onSelect }) {
     const [index, setIndex] = useState(0);
@@ -8,7 +8,8 @@ export default function Zone({ items = [], zoneId, onSelect }) {
     const safeIndex = items && index >= items.length ? 0 : index;
     const item = items?.[safeIndex];
     const Widget = item ? widgets[item.widget]?.component : undefined;
-
+    const scope = "z" + useId().replace(/[^a-zA-Z0-9_-]/g, ""); //INFO: Je možno nahradit ID widgetu, ale musel by se passovat jako prop
+    //TODO: kontrola jestli je ta poznámka výhodná
     const handleClick = (e) => {
         if (e.currentTarget.closest(".ui-draggable-dragging")) return;
         document.querySelectorAll(".zone-selected").forEach((element) => {
@@ -48,7 +49,11 @@ export default function Zone({ items = [], zoneId, onSelect }) {
             ) : !Widget ? (
                 <div>ERROR 404: {item.widget} </div>
             ) : (
-                <Widget {...item.props} />
+                <div className={`widget widget-${item.widget} ${item.props?.className ?? ""} ${scope}`}
+                     style={{ width: "100%", height: "100%" }}>
+                    {item.props?.css && <style>{`.${scope} { ${item.props.css} }`}</style>}
+                    <Widget {...item.props} />
+                </div>
             )}
         </div>
     );
