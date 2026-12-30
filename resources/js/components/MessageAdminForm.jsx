@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import {useEffect, useState} from "react";
-//TODO: pokud je smazana ta zprava co se edituje dejme cancel
+//TODO: pokud je smazana ta zprava co se edituje dejme cancel - admin messages on delete -> tady on delete -> wipe form
 const initialForm = {
     name: '',
     body: "",

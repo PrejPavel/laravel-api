@@ -1,4 +1,3 @@
-import {useEffect, useState} from "react";
 import useFetchInterval from "@/components/useFetchInterval.js";
 
 //TODO: periodically fetch messages i guess
