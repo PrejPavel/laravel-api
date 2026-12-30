@@ -53,7 +53,11 @@ export const widgets = {
         label: "Bakaláři",
         component: BakalariWidget,
         defaultSeconds: 15,
-        fields: {}
+        fields: {
+            rowsPerPage: { type: "number", label: "Řádků na stránku", default: 12, min: 1, required: true },
+            classFilter: { type: "text", label: "Jen třída", default: "" },
+            pageSeconds: { type: "number", label: "Sekund na stránku", default: 8, min: 2, required: true }
+        }
     },
     news: {
         label: "Aktuality",
