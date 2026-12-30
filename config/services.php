@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
     'bakalari' => [
         //'url' => env('BAKALARI_URL'),
         'username' => env('BAKALARI_USERNAME'),

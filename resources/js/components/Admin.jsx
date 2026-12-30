@@ -11,6 +11,8 @@ import AdminMessages from "./AdminMessages.jsx";
 import AdminForm from "./AdminForm.jsx";
 import VideoWidget from "./VideoWidget.jsx";
 import ZonePanel from "./ZonePanel.jsx";
+import Logout from "./Logout.jsx";
+
 //TODO: config ze souboru uz me to stve
 //TODO: Oznamit uložení uživateli
 //TODO: Ošetření
@@ -180,14 +182,19 @@ export default function Admin() {
                     ...(props ? { props } : {})
                 }))
             }
+            const token = document.querySelector("meta[name='csrf-token']")?.content ?? "";
             const response = await fetch("/api/layouts/1",{
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
                     'Accept': 'application/json',
+                    "X-CSRF-TOKEN": token
                 },
                 body: JSON.stringify({grid_json: payload})
             });
+            if (response.status === 401 || response.status === 419) {
+                window.location.reload();
+            }
             if(response.ok){
                 console.log("Layout is saved successfully (i think)");//TODO: replace with message or alert of some sorts
             }
@@ -231,6 +238,7 @@ export default function Admin() {
             </GridStack>
 
             <ZonePanel selectedZoneId={selectedZoneId} layoutRef={layoutRef} onItemsChange={handleItemsChange} />
+            <Logout />
         </>
     )
 }

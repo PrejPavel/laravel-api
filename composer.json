@@ -11,7 +11,8 @@
         "symfony/dom-crawler": "^7.4",
         "ext-curl": "*",
         "ext-simplexml": "*",
-        "ext-libxml": "*"
+        "ext-libxml": "*",
+        "ext-http": "*"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

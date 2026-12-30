@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import {useEffect, useState} from "react";
 //TODO: pokud je smazana ta zprava co se edituje dejme cancel
-
+//TODO: RENAME TO MESSAGESADMINFORM:JSX
 const initialForm = {
     name: '',
     body: "",
@@ -89,12 +89,16 @@ export default function AdminForm({editingMessage, onSuccess, onCancel}) {
         const isEditing = Boolean(editingMessage);
         const url = isEditing ? `/api/messages/${editingMessage.id}` : "/api/messages";
         const method = isEditing ? "PUT" : "POST";
+        const token = document.querySelector("meta[name='csrf-token']")?.content ?? "";
         try {
             const response = await fetch(url, {
                 method: method,
-                headers: {Accept: "application/json", "Content-Type": "application/json"},
+                headers: {Accept: "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": token},
                 body: JSON.stringify(payload),
             });
+            if (response.status === 401 || response.status === 419) {
+                window.location.reload();
+            }
             const data = await response.json();
             if (!response.ok) {
                 if (data.errors) {

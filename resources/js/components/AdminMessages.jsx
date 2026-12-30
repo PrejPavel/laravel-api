@@ -48,12 +48,16 @@ export default function AdminMessages({onEdit, refreshTrigger}) {
     const handleDelete = async (deleteId) => {
         setLoading(true);
         try {
+            const token = document.querySelector("meta[name='csrf-token']")?.content ?? "";
             const response = await fetch("/api/messages/" + deleteId, {
                 method: "DELETE",
                 headers: {
-                    Accept: "application/json",
+                    Accept: "application/json","X-CSRF-TOKEN": token
                 }
             });
+            if (response.status === 401 || response.status === 419) {
+                window.location.reload();
+            }
             if (response.ok) {
                 setMessage((prevMessage) => (prevMessage.filter((item) => item.id !== deleteId)));
             }
