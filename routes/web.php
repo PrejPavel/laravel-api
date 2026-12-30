@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::post("/logout", [\App\Http\Controllers\LoginController::class, 'logout'])->name("logout");
 
     Route::prefix("api")->group(function () {
-        Route::apiResource('screen', ScreenController::class);
+        Route::apiResource('screens', ScreenController::class);
         Route::apiResource('messages', MessageController::class);
         Route::get('layouts/{id}', [LayoutController::class, 'show']);
         Route::put('layouts/{id}', [LayoutController::class, 'update']);
