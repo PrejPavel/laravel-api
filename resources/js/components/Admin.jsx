@@ -39,7 +39,11 @@ export default function Admin() {
         const fetchUrl = `/api/layouts/1`
         const fetchLayout = async () => {
             try {
-                const response = await fetch(fetchUrl);
+                //TODO: duplicated code
+                const response = await fetch(fetchUrl, {
+                    method: "GET",
+                    headers: { "Content-Type": "application/json" },
+                });
                 if (!response.ok) {
                     const error = new Error(`Unable to fetch ${response.status}`);
                     error.status = response.status;
@@ -194,6 +198,7 @@ export default function Admin() {
             });
             if (response.status === 401 || response.status === 419) {
                 window.location.reload();
+                return;
             }
             if(response.ok){
                 console.log("Layout is saved successfully (i think)");//TODO: replace with message or alert of some sorts

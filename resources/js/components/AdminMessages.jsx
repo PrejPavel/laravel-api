@@ -7,7 +7,10 @@ export default function AdminMessages({onEdit, refreshTrigger}) {
 
     //tentokrat mimo useffect abych mohl mit button na to
     const getMessagesData = useCallback(async () => {
-        const response = await fetch("/api/messages");
+        const response = await fetch("/api/messages", {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+        });
         if (!response.ok) {
             throw new Error("Chyba při stahování zpráv");
         }
@@ -57,6 +60,7 @@ export default function AdminMessages({onEdit, refreshTrigger}) {
             });
             if (response.status === 401 || response.status === 419) {
                 window.location.reload();
+                return;
             }
             if (response.ok) {
                 setMessage((prevMessage) => (prevMessage.filter((item) => item.id !== deleteId)));

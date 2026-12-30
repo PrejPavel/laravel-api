@@ -97,6 +97,7 @@ export default function MessageAdminForm({editingMessage, onSuccess, onCancel}) 
             });
             if (response.status === 401 || response.status === 419) {
                 window.location.reload();
+                return;
             }
             const data = await response.json();
             if (!response.ok) {
@@ -173,7 +174,7 @@ export default function MessageAdminForm({editingMessage, onSuccess, onCancel}) 
             </fieldset>
             <button type="submit" disabled={submitting}>{submitting ? "submitting..." : "submit"}</button>
             {editingMessage && (
-                <button onClick={onCancel}>Cancel</button>
+                <button onClick={onCancel} type={"button"}>Cancel</button>
             )}
         </form>
     )
