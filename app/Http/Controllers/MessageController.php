@@ -12,7 +12,7 @@ class MessageController extends Controller
 {
     public function index()
     {
-        $messages = Message::with("screens:id,name")->orderByDesc("priority")->get();
+        $messages = Message::with("screens:id,name")->orderBy("priority", "asc")->get();
         return response()->json($messages);
     }
     public function show($message_id): JsonResponse {
