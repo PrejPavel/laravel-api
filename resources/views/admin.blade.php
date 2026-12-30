@@ -6,6 +6,9 @@
     <title>Admin</title>
     @viteReactRefresh
     @vite('resources/js/admin.jsx')
+    <style>
+        .row-cancelled { text-decoration: line-through; opacity: 0.75; }
+    </style>
 </head>
     <body>
         <div id="admin"></div>

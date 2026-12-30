@@ -1,6 +1,4 @@
-import {useState, useEffect} from "react";
 import useFetchInterval from "@/components/useFetchInterval.js";
-
 
 const spanStyle = {
     fontWeight: "bold",

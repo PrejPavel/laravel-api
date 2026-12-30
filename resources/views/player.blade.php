@@ -6,6 +6,9 @@
     <title>Player</title>
     @viteReactRefresh
     @vite('resources/js/player.jsx')
+    <style>
+        .row-cancelled { text-decoration: line-through; opacity: 0.75; }
+    </style>
 </head>
     <body>
         <div id="player" style="background-color: crimson"></div>
