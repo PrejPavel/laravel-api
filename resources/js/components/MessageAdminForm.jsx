@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import {useEffect, useState} from "react";
 //TODO: pokud je smazana ta zprava co se edituje dejme cancel
-//TODO: RENAME TO MESSAGESADMINFORM:JSX
 const initialForm = {
     name: '',
     body: "",
@@ -18,7 +17,7 @@ const formatDateForInput = (date) => {
     return date.replace(" ", "T").slice(0,16);
 }
 
-export default function AdminForm({editingMessage, onSuccess, onCancel}) {
+export default function MessageAdminForm({editingMessage, onSuccess, onCancel}) {
 
     const [error, setError] = useState({});
     const [submitting, setSubmitting] = useState(false);

@@ -8,7 +8,7 @@ import TextWidget from "./TextWidget.jsx";
 import SaveButton from "./SaveButton.jsx";
 import { GridStack as GridStackCore } from "gridstack";
 import AdminMessages from "./AdminMessages.jsx";
-import AdminForm from "./AdminForm.jsx";
+import MessageAdminForm from "./MessageAdminForm.jsx";
 import VideoWidget from "./VideoWidget.jsx";
 import ZonePanel from "./ZonePanel.jsx";
 import Logout from "./Logout.jsx";
@@ -225,8 +225,8 @@ export default function Admin() {
     return (
         <>
             <AdminMessages onEdit={(message) => setEditingMessage(message)} refreshTrigger={refreshTrigger} />
-            <AdminForm key={editingMessage ? editingMessage.id : "new"} editingMessage={editingMessage}
-                       onSuccess={handleFormSuccess} onCancel={() => setEditingMessage(null)} />
+            <MessageAdminForm key={editingMessage ? editingMessage.id : "new"} editingMessage={editingMessage}
+                              onSuccess={handleFormSuccess} onCancel={() => setEditingMessage(null)} />
             <SaveButton onSave={handleSave}/>
             <AddWidgetButton layoutRef={layoutRef} addWidgetRef={addWidgetRef}/>
             <div className="trash-zone">Drop here to remove widget!</div>
