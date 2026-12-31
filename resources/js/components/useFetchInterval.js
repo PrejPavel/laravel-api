@@ -4,6 +4,7 @@ import {useEffect, useState} from "react";
 const useFetchInterval = (url, time ) => {
     const [data,setData] = useState(null);
     const [error, setError] = useState(null);
+    const [status, setStatus] = useState(null);
     const [loading, setLoading] = useState(Boolean(url));
 
     useEffect(() => {
@@ -20,6 +21,7 @@ const useFetchInterval = (url, time ) => {
                     },
                     signal: controller.signal
                 });
+                setStatus(response.status);
                 if (!response.ok) {
                     throw new Error(`HTTP Error: ${response.status}`);
                 }
@@ -54,7 +56,7 @@ const useFetchInterval = (url, time ) => {
         };
     }, [url, time]);
 
-    return {data, loading, error};
+    return {data, loading, error, status};
 };
 
 export default useFetchInterval;
