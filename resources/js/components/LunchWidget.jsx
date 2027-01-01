@@ -8,7 +8,7 @@ const spanStyle = {
 //TODO: Caching
 export default function LunchWidget({fetchUrl, numberOfDays}) {
 
-    const {data, loading, error} = useFetchInterval(fetchUrl, 5*60*10000);
+    const {data, loading, error} = useFetchInterval(fetchUrl, 60*60*1000);
     console.log(data);
 
     if (fetchUrl === undefined) {
