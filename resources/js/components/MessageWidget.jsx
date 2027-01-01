@@ -1,11 +1,10 @@
 import useFetchInterval from "@/components/useFetchInterval.js";
 
-//TODO: periodically fetch messages i guess
 export default function MessageWidget({token}) {
 
     //If the token doesnt exist it will fail, it would before with just the url as the parameter
     const url = token ? `/api/player/${token}/messages` : null;
-    const {data: messages, loading, error} = useFetchInterval(url, 15*1000*60 ); //TODO: Změnit čas
+    const {data: messages, loading, error} = useFetchInterval(url, 30*1000 );
 
     let messageToDisplay = null;
     if (messages && messages.length > 0) {
