@@ -3,7 +3,7 @@ import 'gridstack/dist/gridstack.min.css';
 import Zone from "./Zone.jsx";
 import ClockWidget from "./ClockWidget.jsx";
 import TextWidget from "./TextWidget.jsx";
-import {useMemo} from "react";
+import {useEffect, useMemo, useState} from "react";
 import MessageWidget from "./MessageWidget.jsx";
 import useFetchInterval from "./useFetchInterval.js";
 
@@ -16,7 +16,11 @@ export default function Player() {
     const url = token ? `/api/player/${token}` : null;
     const { data, error, status } = useFetchInterval(url, 30 * 1000);
 
-    const json = data?.grid_json ? JSON.stringify(data.grid_json) : null;
+    const key = token ? `layout-${token}` : null;
+    const [bakcup] = useState(key ? localStorage.getItem(key) : null);
+
+    const fresh = data?.grid_json ? JSON.stringify(data.grid_json) : null;
+    const json = fresh ?? bakcup;
     const layout = useMemo(() => (json ? JSON.parse(json) : null), [json]);
 
     const playerOptions = useMemo(() => {
@@ -29,6 +33,19 @@ export default function Player() {
             disableResize: true
         }
     }, [layout]);
+
+    useEffect(() => {
+        if (!key) return;
+        try {
+            if (status === 404 || status === 409) {
+                localStorage.removeItem(key);
+            } else if (fresh) {
+                localStorage.setItem(key, fresh);
+            }
+        } catch (err) {
+            console.warn("Zálohu layoutu se nepodařilo uložit", err);
+        }
+    }, [key, status, fresh]);
 
     if (!token) {
         return <div>V URL není Token</div>
