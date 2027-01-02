@@ -1,5 +1,6 @@
 import {GridStack} from "gridstack/dist/react";
 import 'gridstack/dist/gridstack.min.css';
+import "../../css/player.css"
 import Zone from "./Zone.jsx";
 import ClockWidget from "./ClockWidget.jsx";
 import TextWidget from "./TextWidget.jsx";

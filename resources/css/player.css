@@ -1,0 +1,4 @@
+.grid-stack > .grid-stack-item > .grid-stack-item-content {
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
