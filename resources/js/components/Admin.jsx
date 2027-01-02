@@ -238,8 +238,8 @@ export default function Admin() {
             <div className="new-widget grid-stack-item" gs-w="2" gs-h="2" data-component="Zone">
                 <div className="grid-stack-item-content" style={{userSelect:"none"}}>Drag me into the dashboard!</div>
             </div>
-            <GridStack options={gridOptions} components={config} onChange={handleChange} onRemoved={handleRemoved} onDropped={handleDropped}>
-                <GridBridge addWidgetRef={addWidgetRef}/>
+            <GridStack options={gridOptions} components={config} onChange={handleChange} onRemoved={handleRemoved} onDropped={handleDropped} >
+                <GridBridge addWidgetRef={addWidgetRef} />
             </GridStack>
 
             <ZonePanel selectedZoneId={selectedZoneId} layoutRef={layoutRef} onItemsChange={handleItemsChange} />

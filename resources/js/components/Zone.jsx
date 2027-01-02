@@ -34,7 +34,7 @@ export default function Zone({ items = [], zoneId, onSelect }) {
     return (
         <div
             onClick={handleClick}
-            style={{ width: "100%", height: "100%", cursor: "pointer", boxSizing: "border-box" }}
+            style={{ width: "100%", height: "100%", cursor: "pointer", boxSizing: "border-box", scrollbarWidth: "none" }}
         >
             {!items || !items.length ? (
                 <div style={{
@@ -50,7 +50,7 @@ export default function Zone({ items = [], zoneId, onSelect }) {
                 <div>ERROR 404: {item.widget} </div>
             ) : (
                 <div className={`widget widget-${item.widget} ${item.props?.className ?? ""} ${scope}`}
-                     style={{ width: "100%", height: "100%" }}>
+                     style={{ width: "100%", height: "100%", scrollbarWidth: "none", msOverflowStyle: "none" }}>
                     {item.props?.css && <style>{`.${scope} { ${item.props.css} }`}</style>}
                     <Widget {...item.props} />
                 </div>

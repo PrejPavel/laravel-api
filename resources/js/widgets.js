@@ -63,7 +63,9 @@ export const widgets = {
         label: "Aktuality",
         component: RssNewsWidget,
         defaultSeconds: 15,
-        fields: {}
+        fields: {
+            index: {type: "number", label: "Pořadí zprávy", default: 1, min: 1, required: true }
+        }
     }
 };
 
